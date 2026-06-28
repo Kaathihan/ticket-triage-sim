@@ -61,3 +61,7 @@ Pass `--now 2026-12-01T12:00:00Z` for reproducible point-in-time simulations.
 ```bash
 .venv/bin/pytest
 ```
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for the threat model, security controls, known limits, and private vulnerability reporting.
