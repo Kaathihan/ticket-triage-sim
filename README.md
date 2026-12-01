@@ -1,6 +1,15 @@
 # ticket-triage-sim
 
+[![CI](https://github.com/Kaathihan/ticket-triage-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaathihan/ticket-triage-sim/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Kaathihan/ticket-triage-sim/actions/workflows/codeql.yml/badge.svg)](https://github.com/Kaathihan/ticket-triage-sim/actions/workflows/codeql.yml)
+
 Deterministic PSA Ticket Routing, SLA Breach Predictor & Auto-Enrichment Pipeline for Managed Service Providers (MSPs).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img alt="ticket-triage-sim terminal preview" src="assets/hero-dark.svg" width="880">
+</picture>
 
 Zero runtime dependencies. Pure Python >= 3.11 standard library.
 
@@ -55,6 +64,23 @@ Pass `--now 2026-12-01T12:00:00Z` for reproducible point-in-time simulations.
 - **Exact SLA Budget & Queue Saturation (`sla.py`)**: Computes elapsed and remaining SLA minutes (with optional VIP budget multipliers), flags `BREACHED`, `AT_RISK` (`< 25%` remaining), or `ON_TRACK`, and simulates FIFO-by-urgency queue drain to predict additional in-queue SLA breaches.
 - **Auto-Enrichment (`enrich.py`)**: Attaches copy-pasteable MSP diagnostic commands (`msp-snap capture`, `dns-flightcheck audit`, `iam-blast offboard`, `cutover-ops verify`, `restore-prove verify`, `cloud-drift-diff scan`, `msp-evidence collect`) with extracted host/user/domain context.
 - **Reporting (`report.py`)**: Outputs terminal summaries, structured JSON (`--json`), and GitHub-flavored Markdown reports (`--md`).
+
+## Field Use Cases
+
+### 1. Morning Service Desk Standup & SLA Breach Prevention
+- **Scenario**: A 40-ticket MSP queue has mixed VIP requests, expiring domain/DNS alerts, and overnight backup failures competing for engineer time.
+- **Command**: `ticket-triage-sim simulate --tickets tickets.json --slas slas.json --rules rules.json --md standup.md`
+- **Outcome**: Flags `BREACHED` and `AT_RISK` (`<25%` budget) tickets, applies automatic `+1` VIP tier escalation, and predicts downstream queue-saturation breaches.
+
+### 2. Auto-Enriching Security-IR & Offboarding Tickets with Runbook Commands
+- **Scenario**: Tier 1 dispatchers lose 15+ minutes per ticket manually looking up hostnames, domains, and which CLI diagnostic tool to run.
+- **Command**: `ticket-triage-sim simulate --tickets queue.json --slas slas.json --rules rules.json --json triage.json`
+- **Outcome**: Attaches ready-to-run `iam-blast offboard`, `dns-flightcheck audit`, `msp-snap capture`, or `restore-prove verify` commands populated with extracted host/user/domain context.
+
+### 3. Reproducible Post-Incident SLA & Staffing Capacity Modeling
+- **Scenario**: Operations leadership wants to replay yesterday's peak ticket surge to test whether updated routing rules prevent SLA breaches.
+- **Command**: `ticket-triage-sim simulate --tickets surge.json --slas slas.json --rules new-rules.json --now 2026-12-01T12:00:00Z --md replay.md`
+- **Outcome**: Produces deterministic point-in-time routing and SLA drain metrics so rule changes can be validated before deploying to production PSA.
 
 ## Testing
 
