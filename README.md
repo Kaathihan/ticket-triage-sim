@@ -82,6 +82,18 @@ Pass `--now 2026-12-01T12:00:00Z` for reproducible point-in-time simulations.
 - **Command**: `ticket-triage-sim simulate --tickets surge.json --slas slas.json --rules new-rules.json --now 2026-12-01T12:00:00Z --md replay.md`
 - **Outcome**: Produces deterministic point-in-time routing and SLA drain metrics so rule changes can be validated before deploying to production PSA.
 
+## Runnable Examples
+
+Self-contained demo scripts and sample outputs are available in [`examples/`](examples/):
+
+- [`examples/demo.sh`](examples/demo.sh) — macOS/Linux bash script that runs `init-sample` and `simulate` in a temporary directory.
+- [`examples/demo.ps1`](examples/demo.ps1) — Windows PowerShell equivalent.
+- [`examples/sample-triage-report.md`](examples/sample-triage-report.md) — Sample PSA ticket triage & SLA simulation report.
+
+```bash
+./examples/demo.sh
+```
+
 ## Testing
 
 ```bash
