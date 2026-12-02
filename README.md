@@ -3,7 +3,7 @@
 [![CI](https://github.com/Kaathihan/ticket-triage-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaathihan/ticket-triage-sim/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Kaathihan/ticket-triage-sim/actions/workflows/codeql.yml/badge.svg)](https://github.com/Kaathihan/ticket-triage-sim/actions/workflows/codeql.yml)
 
-Deterministic PSA Ticket Routing, SLA Breach Predictor & Auto-Enrichment Pipeline for Managed Service Providers (MSPs).
+Deterministic PSA ticket router, SLA breach predictor, and diagnostic command enricher for MSPs. Python 3.11+, zero runtime dependencies.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
@@ -11,9 +11,9 @@ Deterministic PSA Ticket Routing, SLA Breach Predictor & Auto-Enrichment Pipelin
   <img alt="ticket-triage-sim terminal preview" src="assets/hero-dark.svg" width="880">
 </picture>
 
-Zero runtime dependencies. Pure Python >= 3.11 standard library.
+`ticket-triage-sim` evaluates rules in `(priority_order, rule_id)` order with automatic `+1` VIP tier escalation, calculates SLA budgets (`BREACHED`, `AT_RISK` under 25%, `ON_TRACK`), simulates FIFO-by-urgency queue drain, and attaches copy-pasteable CLI commands (`msp-snap`, `dns-flightcheck`, `iam-blast`, `cutover-ops`, `restore-prove`, `cloud-drift-diff`, `msp-evidence`) from extracted host, user, and domain context.
 
-## Architecture & Triage Pipeline
+## How it works
 
 ```mermaid
 flowchart LR
@@ -29,26 +29,25 @@ flowchart LR
     H --> I["Console / triage.md / triage.json"]
 ```
 
-## Installation
+## Install
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+.venv/bin/pip install -e ".[dev]"
 ```
 
-## Quick Start
+## Usage
 
-1. **Generate sample PSA fixtures** (`tickets.json`, `slas.json`, `rules.json`):
+Generate sample `tickets.json`, `slas.json`, and `rules.json` fixtures:
 
 ```bash
-ticket-triage-sim init-sample --out-dir ./sample
+.venv/bin/ticket-triage-sim init-sample --out-dir ./sample
 ```
 
-2. **Run deterministic triage, SLA breach prediction, and auto-enrichment**:
+Run triage, SLA breach prediction, and command enrichment:
 
 ```bash
-ticket-triage-sim simulate \
+.venv/bin/ticket-triage-sim simulate \
   --tickets ./sample/tickets.json \
   --slas ./sample/slas.json \
   --rules ./sample/rules.json \
@@ -56,50 +55,20 @@ ticket-triage-sim simulate \
   --json ./triage.json
 ```
 
-Pass `--now 2026-12-01T12:00:00Z` for reproducible point-in-time simulations.
+Pass `--now 2026-12-01T12:00:00Z` for reproducible point-in-time runs.
 
-## Core Capabilities
+## Examples
 
-- **Deterministic Classification & Routing (`rules.py`)**: Evaluates rules in `(priority_order, rule_id)` order using category, keyword, priority, client tier, and VIP predicates, plus automatic `+1` tier escalation for VIPs.
-- **Exact SLA Budget & Queue Saturation (`sla.py`)**: Computes elapsed and remaining SLA minutes (with optional VIP budget multipliers), flags `BREACHED`, `AT_RISK` (`< 25%` remaining), or `ON_TRACK`, and simulates FIFO-by-urgency queue drain to predict additional in-queue SLA breaches.
-- **Auto-Enrichment (`enrich.py`)**: Attaches copy-pasteable MSP diagnostic commands (`msp-snap capture`, `dns-flightcheck audit`, `iam-blast offboard`, `cutover-ops verify`, `restore-prove verify`, `cloud-drift-diff scan`, `msp-evidence collect`) with extracted host/user/domain context.
-- **Reporting (`report.py`)**: Outputs terminal summaries, structured JSON (`--json`), and GitHub-flavored Markdown reports (`--md`).
+Run [`examples/demo.sh`](examples/demo.sh) (or [`examples/demo.ps1`](examples/demo.ps1) on Windows). See [`examples/sample-triage-report.md`](examples/sample-triage-report.md) for sample output.
 
-## Field Use Cases
-
-### 1. Morning Service Desk Standup & SLA Breach Prevention
-- **Scenario**: A 40-ticket MSP queue has mixed VIP requests, expiring domain/DNS alerts, and overnight backup failures competing for engineer time.
-- **Command**: `ticket-triage-sim simulate --tickets tickets.json --slas slas.json --rules rules.json --md standup.md`
-- **Outcome**: Flags `BREACHED` and `AT_RISK` (`<25%` budget) tickets, applies automatic `+1` VIP tier escalation, and predicts downstream queue-saturation breaches.
-
-### 2. Auto-Enriching Security-IR & Offboarding Tickets with Runbook Commands
-- **Scenario**: Tier 1 dispatchers lose 15+ minutes per ticket manually looking up hostnames, domains, and which CLI diagnostic tool to run.
-- **Command**: `ticket-triage-sim simulate --tickets queue.json --slas slas.json --rules rules.json --json triage.json`
-- **Outcome**: Attaches ready-to-run `iam-blast offboard`, `dns-flightcheck audit`, `msp-snap capture`, or `restore-prove verify` commands populated with extracted host/user/domain context.
-
-### 3. Reproducible Post-Incident SLA & Staffing Capacity Modeling
-- **Scenario**: Operations leadership wants to replay yesterday's peak ticket surge to test whether updated routing rules prevent SLA breaches.
-- **Command**: `ticket-triage-sim simulate --tickets surge.json --slas slas.json --rules new-rules.json --now 2026-12-01T12:00:00Z --md replay.md`
-- **Outcome**: Produces deterministic point-in-time routing and SLA drain metrics so rule changes can be validated before deploying to production PSA.
-
-## Runnable Examples
-
-Self-contained demo scripts and sample outputs are available in [`examples/`](examples/):
-
-- [`examples/demo.sh`](examples/demo.sh) — macOS/Linux bash script that runs `init-sample` and `simulate` in a temporary directory.
-- [`examples/demo.ps1`](examples/demo.ps1) — Windows PowerShell equivalent.
-- [`examples/sample-triage-report.md`](examples/sample-triage-report.md) — Sample PSA ticket triage & SLA simulation report.
+## Tests
 
 ```bash
-./examples/demo.sh
+.venv/bin/pytest -q
 ```
 
-## Testing
-
-```bash
-.venv/bin/pytest
-```
+12 tests covering routing rules, SLA budget math, queue drain prediction, command enrichment, and CLI output.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) for the threat model, security controls, known limits, and private vulnerability reporting.
+See [SECURITY.md](SECURITY.md) for the threat model, controls, known limits, and vulnerability reporting.
